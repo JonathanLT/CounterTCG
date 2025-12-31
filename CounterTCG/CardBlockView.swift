@@ -26,14 +26,18 @@ struct CardBlockView: View {
                 .font(.system(size: 36, weight: .bold))
                 .foregroundStyle(.red)
 
-            Text("DÉGÂTS")
+            Text("damage")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .textInputAutocapitalization(TextInputAutocapitalization.characters)
 
             HStack(spacing: 24) {
                 Button {
-                    if item.damageTaken > 0 {
-                        item.damageTaken -= 1
+                    if item.damageTaken - item.step > 0 {
+                        item.damageTaken -= item.step
+                        haptic.impactOccurred()
+                    } else {
+                        item.damageTaken = 0
                         haptic.impactOccurred()
                     }
                 } label: {
@@ -41,8 +45,12 @@ struct CardBlockView: View {
                         .font(.title2)
                 }
 
+                Text("\(item.step)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
                 Button {
-                    item.damageTaken += 1
+                    item.damageTaken += item.step
                     haptic.impactOccurred()
                 } label: {
                     Image(systemName: "plus.circle.fill")

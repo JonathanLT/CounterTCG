@@ -14,16 +14,19 @@ final class Item {
     var timestamp: Date
     var cardName: String
     var damageTaken: Int
-    var order: Int // <- nouveau champ pour trier
+    var step: Int
+    var order: Int
 
     init(
         cardName: String,
         damageTaken: Int = 0,
+        step: Int = 1,
         order: Int = 0,
         timestamp: Date = .now
     ) {
         self.cardName = cardName
         self.damageTaken = damageTaken
+        self.step = step
         self.order = order
         self.timestamp = timestamp
     }

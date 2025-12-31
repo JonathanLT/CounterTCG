@@ -8,6 +8,21 @@
 import SwiftUI
 import SwiftData
 
+extension String {
+    func localized() -> String {
+        let language = AppLanguage.current()
+
+        guard
+            let path = Bundle.main.path(forResource: language, ofType: "lproj"),
+            let bundle = Bundle(path: path)
+        else {
+            return NSLocalizedString(self, comment: "")
+        }
+
+        return NSLocalizedString(self, bundle: bundle, comment: "")
+    }
+}
+
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     
@@ -21,6 +36,10 @@ struct ContentView: View {
     ]
 
     var body: some View {
+        var my_lbl: String {
+            "hello".localized()
+        }
+        
         NavigationStack {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 16) {
@@ -41,9 +60,11 @@ struct ContentView: View {
                                     }
                                 } label: {
                                     Image(systemName: "xmark.circle.fill")
+                                        .buttonSizing(.automatic)
+                                        .font(.system(size: 20, weight: .bold, design: .default))
                                         .foregroundColor(.red)
                                         .background(.ultraThinMaterial)
-                                        .clipShape(Rectangle())
+                                        .clipShape(Circle())
                                 }
                                 .padding(8)
                                 .offset(x: -8, y: 8)
@@ -54,7 +75,7 @@ struct ContentView: View {
                 }
                 .padding()
             }
-            .navigationTitle("Compteur de dégâts")
+            .navigationTitle(my_lbl)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: addItem) {
@@ -62,7 +83,7 @@ struct ContentView: View {
                     }
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button(isEditing ? "Terminé" : "Éditer") {
+                    Button(isEditing ? "done" : "edit") {
                         withAnimation {
                             isEditing.toggle()
                         }
@@ -77,10 +98,14 @@ struct ContentView: View {
 
     private func addItem() {
         withAnimation {
+            var card_lbl: String {
+                "card_name".localized()
+            }
             let maxOrder = items.map(\.order).max() ?? 0
             let card = Item(
-                cardName: "Unknown",
+                cardName: card_lbl,
                 damageTaken: 0,
+                step: 1,
                 order: maxOrder + 1
             )
             modelContext.insert(card)
